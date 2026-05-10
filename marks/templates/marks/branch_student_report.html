@@ -1,0 +1,105 @@
+{% extends "marks/base.html" %}
+
+{% block title %}Branch-wise Performance · GMMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.branch-card { margin-bottom: 24px; }
+.branch-card .card-header h3 {
+    font-size: 1rem;
+    color: #1a202c;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 800;
+}
+
+.score-block { text-align: right; line-height: 1.25; }
+.score-block .label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+}
+.score-block .value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #059669;
+}
+
+.student-table { width: 100%; border-collapse: collapse; }
+.student-table th {
+    background: white;
+    color: var(--muted);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 14px 26px;
+    text-align: left;
+    font-weight: 700;
+}
+.student-table td {
+    padding: 16px 26px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.92rem;
+    vertical-align: middle;
+}
+.student-table tr:hover td { background: #fcfcfd; }
+
+.student-name { font-weight: 700; color: #2d3748; margin-bottom: 4px; }
+.marks-col {
+    font-weight: 800;
+    color: var(--primary);
+    text-align: right;
+    font-size: 1.05rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="page-eyebrow">Performance · Rule 6C</p>
+        <h1 class="page-title">Branch-wise Performance</h1>
+        <p class="page-subtitle">Aggregated student grace marks per academic department, ranked highest first.</p>
+    </div>
+</header>
+
+{% for branch in report_data %}
+<div class="card branch-card">
+    <div class="card-header">
+        <h3>{{ branch.branch_name }}</h3>
+        <div class="score-block">
+            <div class="label">AGGREGATED SCORE</div>
+            <div class="value">{{ branch.branch_aggregated_score }}</div>
+        </div>
+    </div>
+
+    <table class="student-table">
+        <thead>
+            <tr>
+                <th>Student Details</th>
+                <th style="text-align: right;">Total Grace Marks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in branch.students %}
+            <tr>
+                <td>
+                    <div class="student-name">{{ student.name }}</div>
+                    <span class="badge-id">ID: {{ student.student_id }}</span>
+                </td>
+                <td class="marks-col">{{ student.total_grace }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% empty %}
+<div class="card">
+    <div class="empty-state">
+        <h3>No branch records yet</h3>
+        <p>Once student papers are submitted, branch-wise performance will appear here.</p>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

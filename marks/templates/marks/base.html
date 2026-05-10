@@ -1,0 +1,460 @@
+{% load tz %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Grace Marks Submission Portal{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --primary: #4e73df;
+            --primary-dark: #224abe;
+            --primary-deep: #1b3a93;
+            --success: #1cc88a;
+            --warning: #f6c23e;
+            --danger: #c53030;
+            --text: #1a202c;
+            --muted: #718096;
+            --soft: #f8fafc;
+            --border: #e2e8f0;
+            --shadow: 0 4px 15px rgba(45, 55, 72, 0.06);
+            --shadow-lg: 0 12px 30px rgba(45, 55, 72, 0.10);
+        }
+
+        html, body { height: 100%; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            background: #eef1f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a { color: inherit; }
+
+        /* ============= TOP BRAND BAR ============= */
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            min-width: 0;
+            text-decoration: none;
+            color: inherit;
+        }
+        .topbar-brand img { height: 52px; width: auto; }
+        .topbar-title {
+            padding-left: 22px;
+            border-left: 1px solid #ddd;
+        }
+        .topbar-title h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0;
+            line-height: 1.15;
+        }
+        .topbar-title small {
+            font-size: 0.72rem;
+            color: var(--muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* ============= PRIMARY NAVIGATION ============= */
+        .navbar {
+            background: linear-gradient(135deg, #4e73df 0%, #224abe 60%, #1b3a93 100%);
+            color: white;
+            padding: 0 40px;
+            position: sticky;
+            top: 81px;
+            z-index: 40;
+            box-shadow: 0 4px 12px rgba(34, 74, 190, 0.18);
+        }
+        .navbar-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+        }
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.82);
+            text-decoration: none;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            transition: color 0.2s, border-color 0.2s, background 0.2s;
+        }
+        .nav-link:hover {
+            color: white;
+            background: rgba(255,255,255,0.06);
+        }
+        .nav-link.active {
+            color: white;
+            border-bottom-color: #ffffff;
+            background: rgba(255,255,255,0.1);
+        }
+        .nav-link svg { opacity: 0.9; }
+
+        .nav-cta {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            background: white;
+            color: var(--primary-dark);
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin: 8px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            transition: transform 0.15s, box-shadow 0.2s;
+            white-space: nowrap;
+        }
+        .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
+
+        /* ============= DISCLAIMER ============= */
+        .disclaimer-strip {
+            background: #fff5f5;
+            color: var(--danger);
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 8px 20px;
+            border-bottom: 1px solid #fed7d7;
+        }
+
+        /* ============= PAGE SHELL ============= */
+        .page {
+            flex: 1;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 40px 40px 60px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .page-eyebrow {
+            font-size: 0.72rem;
+            color: var(--primary);
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
+        .page-subtitle {
+            font-size: 0.95rem;
+            color: var(--muted);
+            margin-top: 6px;
+            max-width: 640px;
+        }
+
+        /* Reusable card */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .card-header {
+            background: var(--soft);
+            padding: 18px 26px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* Reusable buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 22px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            font-family: inherit;
+            border-radius: 10px;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(78, 115, 223, 0.30);
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(78, 115, 223, 0.35); }
+
+        .btn-success {
+            background: linear-gradient(180deg, #d4edda 0%, #c3e6cb 100%);
+            border-color: #28a745;
+            color: #155724;
+        }
+        .btn-success:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(40, 167, 69, 0.20); }
+
+        .btn-ghost {
+            background: white;
+            border-color: var(--border);
+            color: var(--text);
+        }
+        .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* Reusable empty state */
+        .empty-state {
+            text-align: center;
+            padding: 80px 24px;
+            color: var(--muted);
+        }
+        .empty-state h3 {
+            color: #2d3748;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        .empty-state p { font-size: 0.92rem; }
+
+        /* Reusable badges */
+        .badge-id {
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-family: ui-monospace, monospace;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+        .badge-pill {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        /* ============= TOAST NOTIFICATIONS ============= */
+        .toast-stack {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: min(420px, calc(100vw - 36px));
+            pointer-events: none;
+        }
+        .toast {
+            pointer-events: auto;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: white;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 12px 28px rgba(45, 55, 72, 0.18);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+            animation: toast-in 0.25s ease-out both;
+        }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error   { border-left-color: var(--danger); background: #fff5f5; color: #742a2a; }
+        .toast.warning { border-left-color: var(--warning); background: #fffbea; color: #744210; }
+        .toast .toast-icon { flex-shrink: 0; margin-top: 1px; }
+        .toast.success .toast-icon { color: var(--success); }
+        .toast.error   .toast-icon { color: var(--danger); }
+        .toast.warning .toast-icon { color: #b7791f; }
+        .toast.info    .toast-icon { color: var(--primary); }
+        .toast .toast-body { flex: 1; line-height: 1.35; }
+        .toast .toast-close {
+            background: none;
+            border: none;
+            color: inherit;
+            opacity: 0.45;
+            cursor: pointer;
+            font-size: 1.2rem;
+            line-height: 1;
+            padding: 0 2px;
+            transition: opacity 0.15s;
+        }
+        .toast .toast-close:hover { opacity: 0.9; }
+        .toast.is-leaving { animation: toast-out 0.25s ease-in both; }
+        @keyframes toast-in {
+            from { transform: translateX(20px); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+        @keyframes toast-out {
+            from { transform: translateX(0);    opacity: 1; }
+            to   { transform: translateX(20px); opacity: 0; }
+        }
+
+        /* ============= FOOTER ============= */
+        .footer {
+            background: white;
+            border-top: 1px solid var(--border);
+            padding: 18px 40px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+        .footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .footer a:hover { text-decoration: underline; }
+
+        /* ============= RESPONSIVE ============= */
+        @media (max-width: 880px) {
+            .topbar { padding: 12px 20px; }
+            .topbar-title { padding-left: 14px; }
+            .topbar-title h1 { font-size: 1rem; }
+            .navbar { padding: 0 12px; top: 0; position: relative; }
+            .nav-cta { margin-left: 8px; }
+            .page { padding: 24px 20px 40px; }
+            .page-title { font-size: 1.4rem; }
+        }
+
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<header class="topbar">
+    <a href="{% url 'landing' %}" class="topbar-brand">
+        <img src="https://vectorseek.com/wp-content/uploads/2024/02/Amrita-Vishwa-Vidyapeetham-Horizontal-Logo-Vector.svg-.png" alt="Amrita">
+        <div class="topbar-title">
+            <small>Amrita Vishwa Vidyapeetham</small>
+            <h1>Grace Marks Submission Portal</h1>
+        </div>
+    </a>
+
+</header>
+
+<nav class="navbar" aria-label="Primary">
+    <div class="navbar-inner">
+        <a href="{% url 'landing' %}" class="nav-link {% if active_nav == 'landing' %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg>
+            Home
+        </a>
+        <a href="{% url 'student_report' %}" class="nav-link {% if active_nav == 'student' %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Student Report
+        </a>
+        <a href="{% url 'branch_report' %}" class="nav-link {% if active_nav == 'branch' %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+            Branch Analytics
+        </a>
+        <a href="{% url 'branch_student_report' %}" class="nav-link {% if active_nav == 'branch_student' %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z"/><path d="M14 3h7v7h-7z"/><path d="M14 14h7v7h-7z"/><path d="M3 14h7v7H3z"/></svg>
+            Branch Performance
+        </a>
+        <a href="{% url 'submit_paper' %}" class="nav-cta">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Submission
+        </a>
+    </div>
+</nav>
+
+<div class="disclaimer-strip">
+    *Disclaimer: Submission of fake application and wrong information is punishable
+</div>
+
+{% if messages %}
+<div class="toast-stack" role="status" aria-live="polite" aria-atomic="true">
+    {% for message in messages %}
+    <div class="toast {{ message.tags }}">
+        <span class="toast-icon" aria-hidden="true">
+            {% if 'success' in message.tags %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            {% elif 'error' in message.tags %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            {% elif 'warning' in message.tags %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            {% else %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            {% endif %}
+        </span>
+        <span class="toast-body">{{ message }}</span>
+        <button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main class="page">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    &copy; {% now "Y" %} Amrita Vishwa Vidyapeetham · Team 16 · Grace Marks Management System ·
+    <a href="{% url 'landing' %}">Portal Home</a>
+</footer>
+
+<script>
+    (function () {
+        const stack = document.querySelector('.toast-stack');
+        if (!stack) return;
+        const dismiss = (toast) => {
+            if (!toast || toast.classList.contains('is-leaving')) return;
+            toast.classList.add('is-leaving');
+            toast.addEventListener('animationend', () => toast.remove(), { once: true });
+        };
+        stack.querySelectorAll('.toast').forEach((toast) => {
+            toast.querySelector('.toast-close')?.addEventListener('click', () => dismiss(toast));
+            const isError = toast.classList.contains('error');
+            setTimeout(() => dismiss(toast), isError ? 7000 : 4500);
+        });
+    })();
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

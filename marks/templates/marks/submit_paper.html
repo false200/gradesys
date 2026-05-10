@@ -1,0 +1,467 @@
+{% extends "marks/base.html" %}
+
+{% block title %}New Submission · GMMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.submission-card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.submission-header {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 60%, #1b3a93 100%);
+    color: white;
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+}
+.submission-header::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+        radial-gradient(circle at 18% 30%, rgba(255,255,255,0.10) 0, transparent 14%),
+        radial-gradient(circle at 88% 75%, rgba(255,255,255,0.07) 0, transparent 16%);
+    pointer-events: none;
+}
+.submission-header h2 {
+    position: relative;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.submission-header p {
+    position: relative;
+    font-size: 0.9rem;
+    opacity: 0.88;
+    margin-top: 4px;
+}
+
+.section-eyebrow {
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.submission-body { padding: 30px 32px 24px; }
+
+.field-help {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.4;
+}
+.field-errors {
+    margin-top: 6px;
+    color: var(--danger);
+    font-size: 0.78rem;
+    font-weight: 600;
+    list-style: none;
+    padding-left: 0;
+}
+
+.field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 18px;
+    background: var(--soft);
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 32px;
+}
+@media (max-width: 720px) { .field-grid { grid-template-columns: 1fr; } }
+
+.field-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #4a5568;
+    margin-bottom: 7px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.field-grid input,
+.field-grid select,
+.author-grid input,
+.author-grid select {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 8px;
+    border: 1px solid #d1d3e2;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text);
+    background: white;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.field-grid input:hover,
+.field-grid select:hover,
+.author-grid input:hover,
+.author-grid select:hover { border-color: #b9bdce; }
+.field-grid input:focus,
+.field-grid select:focus,
+.author-grid input:focus,
+.author-grid select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.12);
+    background: var(--soft);
+}
+
+.authors-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.author-row {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 28px 24px;        /* extra top padding so × never sits on the labels */
+    padding-right: 56px;            /* reserve space for the × on the right */
+    margin-bottom: 18px;
+    position: relative;
+    background: white;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.author-row:hover {
+    border-color: var(--primary);
+    box-shadow: 0 4px 14px rgba(78, 115, 223, 0.08);
+}
+.author-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    column-gap: 18px;
+    row-gap: 16px;
+    align-items: start;
+}
+.author-grid > div { min-width: 0; }              /* labels can wrap cleanly */
+.author-grid .field-label {
+    min-height: 2.4em;                             /* uniform 2-line height so all rows align */
+    display: flex;
+    align-items: flex-end;
+    line-height: 1.2;
+}
+.remove-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    border: none;
+    background: #fff5f5;
+    color: var(--danger);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+.remove-btn:hover {
+    background: #fed7d7;
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(214, 48, 49, 0.18);
+}
+.remove-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Safety: hide any legacy auto-generated formset labels (id / DELETE / paper) if they slip in */
+.author-grid label[for$="-id"]:not([for$="-student_id"]),
+.author-grid label[for$="-paper"],
+.author-grid label[for$="-DELETE"],
+.author-grid input[name$="-id"]:not([name$="-student_id"]),
+.author-grid input[name$="-paper"],
+.author-grid input[name$="-DELETE"] { display: none !important; }
+.author-grid > div:has(> label[for$="-paper"]),
+.author-grid > div:has(> label[for$="-DELETE"]),
+.author-grid > div:has(> label[for$="-id"]:not([for$="-student_id"])) { display: none !important; }
+
+/* Footer summary bar */
+.summary-bar {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    border-top: 2px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    z-index: 10;
+}
+.summary-bar .summary-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+.summary-bar .summary-info .label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+}
+.total-badge {
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 999px;
+    color: white;
+    font-weight: 800;
+    font-size: 1.05rem;
+    transition: background 0.2s;
+}
+.total-badge.bad { background: #e53e3e; }
+.total-badge.good { background: var(--success); }
+
+/* Hide any Django auto-generated inputs/labels for the formset's internal fields. */
+input[name$="-paper"],
+label[for$="-paper"],
+input[name$="-DELETE"],
+label[for$="-DELETE"],
+.author-row br {
+    display: none !important;
+}
+input[name$="-id"]:not([name$="-student_id"]),
+label[for$="-id"]:not([for$="-student_id"]) {
+    display: none !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="page-eyebrow">Submission · Rules 1–5</p>
+        <h1 class="page-title">New Research Submission</h1>
+        <p class="page-subtitle">Capture paper details and contributor breakdown. Student contributions must total 100% before saving.</p>
+    </div>
+    <a href="{% url 'student_report' %}" class="btn btn-ghost">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        View reports
+    </a>
+</header>
+
+<div class="submission-card">
+    <div class="submission-header">
+        <h2>Paper Submission Portal</h2>
+        <p>Fill in the publication metadata, then add each contributor's share below.</p>
+    </div>
+
+    <div class="submission-body">
+        <form method="post" id="paperForm" novalidate>
+            {% csrf_token %}
+
+            <span class="section-eyebrow">1. General Information</span>
+            <div class="field-grid">
+                {% for field in form %}
+                    <div>
+                        <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% if field.errors %}
+                            <ul class="field-errors">
+                                {% for err in field.errors %}<li>{{ err }}</li>{% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="authors-section-head">
+                <span class="section-eyebrow" style="margin-bottom: 0;">2. Author Contributions</span>
+                <button type="button" id="add-author" class="btn btn-ghost">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add Author
+                </button>
+            </div>
+
+            {{ formset.management_form }}
+            <div id="author-container">
+                {% for f in formset %}
+                    <div class="author-row">
+                        <button type="button" class="remove-btn" title="Remove row" aria-label="Remove author row">&times;</button>
+                        <div class="author-grid">
+                            {% for field in f.visible_fields %}
+                                {% if field.name != "DELETE" %}
+                                <div>
+                                    <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}
+                                        <small class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>
+                                    {% endif %}
+                                    {% if field.errors %}
+                                        <ul class="field-errors">
+                                            {% for err in field.errors %}<li>{{ err }}</li>{% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% for field in f.hidden_fields %}{{ field }}{% endfor %}
+                        {% if f.DELETE %}<span hidden>{{ f.DELETE }}</span>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            {# Inert template — <template> contents are not rendered or submitted. #}
+            <template id="empty-form">
+                <div class="author-row">
+                    <button type="button" class="remove-btn" title="Remove row" aria-label="Remove author row">&times;</button>
+                    <div class="author-grid">
+                        {% for field in formset.empty_form.visible_fields %}
+                            {% if field.name != "DELETE" %}
+                            <div>
+                                <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <small class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% for field in formset.empty_form.hidden_fields %}{{ field }}{% endfor %}
+                    {% if formset.empty_form.DELETE %}<span hidden>{{ formset.empty_form.DELETE }}</span>{% endif %}
+                </div>
+            </template>
+
+            <div class="summary-bar">
+                <div class="summary-info">
+                    <span class="label">STUDENT TOTAL CONTRIBUTION</span>
+                    <span id="total-display" class="total-badge bad">0%</span>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    Submit research records
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const container = document.getElementById('author-container');
+    const totalForms = document.getElementById('id_authors-TOTAL_FORMS');
+    const addBtn = document.getElementById('add-author');
+    const paperForm = document.getElementById('paperForm');
+
+    /* Show the right fields per author category.
+       Student  → ID (as "Student ID") + Contribution %
+       Faculty  → ID (relabelled "Faculty ID")  — no contribution
+       External → only Name / Category / Branch  */
+    function applyCategoryVisibility(row) {
+        const catField = row.querySelector('select[name$="-category"]');
+        if (!catField) return;
+        const cat = catField.value;
+        const sidInput = row.querySelector('input[name$="-student_id"]');
+        const pctInput = row.querySelector('input[name$="-contribution_pct"]');
+        const sidWrap = sidInput?.closest('.author-grid > div');
+        const pctWrap = pctInput?.closest('.author-grid > div');
+        const sidLabel = sidWrap?.querySelector('label.field-label');
+
+        const showId = (cat === 'Student' || cat === 'Faculty');
+        const showPct = (cat === 'Student');
+
+        if (sidWrap) sidWrap.style.display = showId ? '' : 'none';
+        if (pctWrap) pctWrap.style.display = showPct ? '' : 'none';
+
+        if (sidLabel) {
+            if (!sidLabel.dataset.defaultLabel) {
+                sidLabel.dataset.defaultLabel = sidLabel.textContent.trim();
+            }
+            sidLabel.textContent = (cat === 'Faculty')
+                ? 'Faculty ID'
+                : sidLabel.dataset.defaultLabel;
+        }
+
+        if (!showId && sidInput) sidInput.value = '';
+        if (!showPct && pctInput) pctInput.value = 0;
+    }
+
+    function applyAllRows() {
+        document.querySelectorAll('.author-row').forEach(applyCategoryVisibility);
+    }
+
+    addBtn.addEventListener('click', () => {
+        const count = container.querySelectorAll('.author-row').length;
+        const newForm = document.getElementById('empty-form').innerHTML.replace(/__prefix__/g, count);
+        container.insertAdjacentHTML('beforeend', newForm);
+        totalForms.value = count + 1;
+        applyAllRows();
+        calculateTotal();
+    });
+
+    container.addEventListener('click', (e) => {
+        if (e.target.classList.contains('remove-btn')) {
+            const rows = container.querySelectorAll('.author-row');
+            if (rows.length > 1) {
+                e.target.closest('.author-row').remove();
+                totalForms.value = container.querySelectorAll('.author-row').length;
+                calculateTotal();
+            } else {
+                alert("Submission requires at least one author.");
+            }
+        }
+    });
+
+    container.addEventListener('change', (e) => {
+        if (e.target.matches('select[name$="-category"]')) {
+            applyCategoryVisibility(e.target.closest('.author-row'));
+            calculateTotal();
+        }
+    });
+
+    function calculateTotal() {
+        let total = 0;
+        document.querySelectorAll('.author-row').forEach(row => {
+            const catField = row.querySelector('select[name$="-category"]');
+            const pctField = row.querySelector('input[name$="-contribution_pct"]');
+            if (catField && pctField && catField.value === 'Student') {
+                total += parseInt(pctField.value) || 0;
+            }
+        });
+        const display = document.getElementById('total-display');
+        display.innerText = total + '%';
+        display.className = (total === 100) ? 'total-badge good' : 'total-badge bad';
+        return total;
+    }
+
+    paperForm.addEventListener('input', calculateTotal);
+
+    paperForm.onsubmit = function(e) {
+        const total = calculateTotal();
+        if (total !== 100) {
+            alert("Error: Total Student Contribution must be exactly 100%. Currently: " + total + "%");
+            e.preventDefault();
+        }
+    };
+
+    if (container.querySelectorAll('.author-row').length === 0) addBtn.click();
+    applyAllRows();
+    calculateTotal();
+</script>
+{% endblock %}

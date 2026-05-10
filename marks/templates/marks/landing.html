@@ -1,0 +1,116 @@
+{% extends "marks/base.html" %}
+
+{% block title %}Portal Home · Grace Marks Submission Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+.welcome-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 60%, #1b3a93 100%);
+    color: white;
+    border-radius: 18px;
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    box-shadow: 0 18px 40px rgba(34, 74, 190, 0.20);
+}
+.welcome-card::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+        radial-gradient(circle at 18% 25%, rgba(255,255,255,0.10) 0, transparent 14%),
+        radial-gradient(circle at 88% 75%, rgba(255,255,255,0.08) 0, transparent 18%);
+    pointer-events: none;
+}
+.welcome-card h2 {
+    position: relative;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+}
+.welcome-card p {
+    position: relative;
+    font-size: 0.98rem;
+    opacity: 0.92;
+    max-width: 620px;
+    line-height: 1.55;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    margin-bottom: 32px;
+    align-items: stretch;
+}
+.stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 36px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    min-height: clamp(260px, 38vh, 420px);
+}
+.stat-card .label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+.stat-card .value {
+    font-size: 3.25rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+}
+.stat-card .help {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.45;
+    max-width: 22ch;
+}
+@media (max-width: 880px) {
+    .stat-grid { grid-template-columns: 1fr; }
+    .stat-card {
+        min-height: 200px;
+        padding: 36px 28px;
+    }
+    .stat-card .value { font-size: 2.6rem; }
+    .welcome-card { padding: 26px 22px; }
+    .welcome-card h2 { font-size: 1.4rem; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="welcome-card">
+    <h2>Welcome to the Grace Marks Portal</h2>
+    <p>Centralised academic workflow for awarding grace marks against research publications. Review submissions, run analytics, or start a new entry below.</p>
+</section>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <span class="label">Papers on record</span>
+        <span class="value">{{ total_papers }}</span>
+        <span class="help">Across all semesters</span>
+    </div>
+    <div class="stat-card">
+        <span class="label">Distinct students</span>
+        <span class="value">{{ total_students }}</span>
+        <span class="help">With at least one submission</span>
+    </div>
+    <div class="stat-card">
+        <span class="label">Reports available</span>
+        <span class="value">3</span>
+        <span class="help">Student · Branch · Performance</span>
+    </div>
+</div>
+
+{% endblock %}

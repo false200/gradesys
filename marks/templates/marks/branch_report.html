@@ -1,0 +1,81 @@
+{% extends "marks/base.html" %}
+
+{% block title %}Branch Publication Analysis · GMMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.branch-table { width: 100%; border-collapse: collapse; }
+.branch-table th {
+    background: white;
+    color: var(--muted);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 16px 26px;
+    text-align: left;
+    font-weight: 700;
+}
+.branch-table td {
+    padding: 18px 26px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.95rem;
+    vertical-align: middle;
+}
+.branch-table tr:hover td { background: #fcfcfd; }
+
+.branch-tag {
+    background: #e0e7ff;
+    color: #4338ca;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: inline-block;
+    font-family: ui-monospace, monospace;
+}
+.text-conf { color: var(--primary); font-weight: 800; font-size: 1rem; }
+.text-journal { color: #f59e0b; font-weight: 800; font-size: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="page-eyebrow">Analytics · Rule 6B</p>
+        <h1 class="page-title">Branch Publication Analysis</h1>
+        <p class="page-subtitle">Categorised research papers by academic department — split between conference and journal publications.</p>
+    </div>
+</header>
+
+<div class="card">
+    <table class="branch-table">
+        <thead>
+            <tr>
+                <th style="width: 40%;">Branch Name</th>
+                <th style="text-align: center;">Total Submissions</th>
+                <th style="text-align: center;">Conference Papers</th>
+                <th style="text-align: center;">Journal Papers</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in branch_stats %}
+            <tr>
+                <td><span class="branch-tag">{{ stat.branch }}</span></td>
+                <td style="text-align: center;"><span class="badge-pill">{{ stat.total_papers }}</span></td>
+                <td style="text-align: center;" class="text-conf">{{ stat.conf_count }}</td>
+                <td style="text-align: center;" class="text-journal">{{ stat.journal_count }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">
+                    <div class="empty-state" style="padding: 60px 20px;">
+                        <h3>No publication data yet</h3>
+                        <p>Submit a paper to begin populating branch analytics.</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
